@@ -51,7 +51,6 @@ npm init -y
 # Electron rebuild. Add it later on top of the driver layer if wanted.
 npm install \
   react react-dom \
-  better-sqlite3 \
   zod \
   zustand
 
