@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { ProfileService } from '../services/profile-service';
+import Header from '../components/Header';
+import Footer from '../components/Footer';
 
-const ProfileManager = () => {
+const ProfileManagerPage = () => {
   const [profileData, setProfileData] = useState({
     name: '',
     email: '',
@@ -42,8 +43,19 @@ const ProfileManager = () => {
       };
       
       // Call the existing service method that makes API calls
-      const result = await ProfileService.saveProfile(dataToSave);
+      const response = await fetch('http://localhost:3001/api/profiles', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(dataToSave)
+      });
       
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      
+      const result = await response.json();
       setSaveStatus('success');
       
       // Reset form after successful save
@@ -65,17 +77,8 @@ const ProfileManager = () => {
   };
 
   return (
-    <div className="profile-manager">
-      <header className="main">
-        <h1>Profile Manager</h1>
-        <p>Manage your CV profiles here.</p>
-        <nav>
-          <button onClick={() => window.location.href = './index.html'} className="btn btn-secondary">
-            Back to Main Page
-          </button>
-        </nav>
-      </header>
-
+    <div className="app">
+      <Header />
       <main>
         <section id="profile-editor" className="features" style={{ marginTop: '20px', padding: '20px', border: '1px solid #ccc', borderRadius: '5px' }}>
           <h2>Create New Profile</h2>
@@ -176,8 +179,9 @@ const ProfileManager = () => {
           )}
         </section>
       </main>
+      <Footer />
     </div>
   );
 };
 
-export default ProfileManager;
+export default ProfileManagerPage;
