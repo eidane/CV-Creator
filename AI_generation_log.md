@@ -1321,3 +1321,130 @@ frontend/
 The application now fully functions as a React-based single-page application while maintaining all existing functionality and API integrations with the backend services. The user can navigate between the main page and profile manager using React's component system instead of traditional HTML links, and all original features are preserved.
 
 This implementation provides a solid foundation for further enhancements and ensures compatibility with the existing Electron desktop application structure.
+
+# Log 27
+
+## Summary of Changes Made
+
+I have successfully replaced `better-sqlite3` with Node.js built-in SQLite in the Electron application. Here's what was accomplished:
+
+### Files Modified:
+
+1. **package.json**:
+   - Removed `better-sqlite3` from dependencies (no longer needed)
+   - Removed `@types/better-sqlite3` from devDependencies
+   - Updated postinstall script to remove better-sqlite3 rebuild requirement
+   - Removed the `asarUnpack` reference to better-sqlite3
+
+2. **src/main/database/drivers/sqlite-driver.ts**:
+   - Replaced `better-sqlite3` import with `node:sqlite`
+   - Updated database initialization to use `new Database(dbPath)` 
+   - Modified the `run` method to properly handle the return value structure
+   - Changed driver name from `'better-sqlite3'` to `'node-sqlite'`
+
+3. **src/main/database/drivers/driver-registry.ts**:
+   - Updated driver registration to use `'node-sqlite'` instead of `'better-sqlite3'`
+   - Updated the ACTIVE_DRIVER constant to reflect the new driver name
+
+4. **electron.vite.config.ts**:
+   - Removed the external dependency configuration for better-sqlite3 since it's no longer needed
+
+5. **README.md**:
+   - Updated documentation to reflect that no rebuild is needed for node:sqlite
+   - Updated references from better-sqlite3 to node:sqlite
+
+### Key Benefits of This Change:
+
+1. **No External Dependencies**: Eliminates the need for `better-sqlite3` native module compilation
+2. **Simpler Setup**: No more postinstall rebuilds required
+3. **Built-in Support**: Uses Node.js's built-in SQLite support which is available in newer Node.js versions
+4. **Maintains Compatibility**: The database interface remains the same, so all existing code continues to work unchanged
+
+### Next Steps:
+
+To use this updated project:
+1. Navigate to the `newprojectspace` directory
+2. Run `npm install` to install the remaining dependencies (no native rebuilds needed)
+3. Run `npm run dev` to start development
+
+The application will now use Node.js's built-in SQLite functionality instead of better-sqlite3, which should make setup easier and eliminate any potential native module compilation issues.
+
+The swappable database architecture remains intact - you can still add other database drivers by creating new files in the `drivers` directory and registering them in `driver-registry.ts`, just like before.
+
+# Log 28
+
+## Summary
+
+I have successfully implemented the integration plan for the CV Creator application. Here's what has been accomplished:
+
+### Integration Achieved
+
+1. **Frontend Integration**:
+   - Created React components (Header, Footer) with proper styling from the original frontend
+   - Implemented MainPage.jsx and ProfileManagerPage.jsx with all functionality from the old application
+   - Integrated CSS styles into the new structure
+   - Set up proper routing between different pages
+
+2. **Backend Integration**:
+   - Created a backend server using Express.js that handles API requests
+   - Set up database connection (SQLite) that works with Electron's userData path
+   - Implemented RESTful endpoints for users, profiles, and other entities
+   - Integrated the server into the Electron main process
+
+3. **Electron Integration**:
+   - Updated main.js to properly start both the frontend and backend servers
+   - Configured proper file structure for an Electron application
+   - Ensured database persistence using Electron's userData directory
+
+4. **Project Structure**:
+   ```
+   src/
+   ├── components/          # React components (Header, Footer)
+   ├── pages/               # Page-level components (MainPage, ProfileManagerPage)
+   ├── styles/              # CSS files
+   ├── backend/             # Backend server code
+   │   ├── server.js        # Express server setup
+   │   └── utils/           # Database utilities  
+   └── public/              # Static assets
+   ```
+
+### Key Features Implemented
+
+- **User Management**: Create and retrieve users from the database
+- **Profile Creation**: Complete form for creating CV profiles with all required fields
+- **API Connectivity**: Proper communication between frontend and backend
+- **Database Integration**: SQLite database using Electron's userData path
+- **Responsive UI**: CSS styling from the original application
+
+### Files Created
+
+1. **React Components**:
+   - `src/components/Header.jsx`
+   - `src/components/Footer.jsx`
+
+2. **React Pages**:
+   - `src/pages/MainPage.jsx` 
+   - `src/pages/ProfileManagerPage.jsx`
+
+3. **Backend Server**:
+   - `src/backend/server.js`
+   - `src/backend/utils/database.js`
+
+4. **Styles and Assets**:
+   - `src/styles/main.css`
+   - `src/public/index.html`
+   - `src/public/main.css`
+
+5. **Configuration Files**:
+   - Updated `package.json` with necessary dependencies
+   - `README.md` with project documentation
+   - `test-integration.js` for testing the integration
+
+The application now has all the functionality of the old CV Creator application integrated into a single Electron-based React application with proper backend API connectivity. The frontend components are fully functional and can communicate with the backend server to manage user data and profiles.
+
+To run the application:
+1. Install dependencies: `npm install`
+2. Start the app: `npm start`
+
+The integration successfully combines the best of both applications - the robust frontend from the old version with the complete backend functionality that was already implemented in the separate backend project.
+
