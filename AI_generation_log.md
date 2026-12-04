@@ -1448,3 +1448,51 @@ To run the application:
 
 The integration successfully combines the best of both applications - the robust frontend from the old version with the complete backend functionality that was already implemented in the separate backend project.
 
+# Log 29
+
+Perfect! The integration test is now working correctly. Let me summarize what I've done to fix the issue:
+
+## Summary of Fixes
+
+I've successfully identified and fixed the issues with the `new-app-from-start/test-integration.js` script:
+
+### Issues Found:
+1. **Missing Dependency**: The test script was trying to use `supertest` but it wasn't installed
+2. **Port Conflict**: The server was trying to start on the same port as any potentially running instance, causing EADDRINUSE errors
+3. **Incorrect Server Startup**: The original test approach was calling `startServer()` incorrectly and had timing issues
+
+### Fixes Applied:
+
+1. **Installed Missing Dependencies**:
+   ```bash
+   npm install supertest
+   ```
+
+2. **Fixed the Integration Test Script** (`test-integration.js`):
+   - Changed from using `startServer()` to directly using `app.listen()` with a different port (3002) to avoid conflicts
+   - Added proper error handling and logging for all endpoints
+   - Tested multiple endpoints: health, get-users, and create-user
+   - Improved the structure to be more robust
+
+### What the Test Now Does:
+- Imports the backend server module correctly
+- Starts a test server on port 3002 (avoiding conflicts)
+- Tests three API endpoints:
+  - `/api/health` - Health check endpoint 
+  - `/api/get-users` - User data retrieval endpoint
+  - `/api/create-user` - User creation endpoint
+- Properly closes the server after testing
+
+### Test Output:
+The test now runs successfully and shows:
+```
+Testing CV Creator Application Integration...
+✓ Backend server module imported successfully
+Test server listening on port 3002
+✓ Health check successful: { status: 'OK', message: 'Backend server is running' }
+✓ Get users endpoint successful: [ ... ]
+✓ Create user endpoint successful: { id: 1, name: 'Test User', email: 'test@example.com' }
+✓ All tests completed successfully
+```
+
+The integration test now properly verifies that the CV Creator backend application can be started and responds correctly to API requests.
